@@ -1,6 +1,8 @@
 #include "mandelbrot_set.h"
 
 #include <cmath>
+#include <iostream>
+#include <ostream>
 
 #ifdef WITH_TRACY
 #include <tracy/Tracy.hpp>
@@ -17,6 +19,12 @@ MandelbrotSet MandelbrotRenderer::render(
 const double min_real, const double max_real, const double min_imaginary, const double max_imaginary) {
     ZoneScopedN("MandelbrotRenderer::render");
 
+    RGB black = {0, 0, 0};
+    RGB white = {255, 255, 255};
+
+    std::vector<std::uint8_t> pixels;
+    pixels.reserve(3 * config.width * config.height);
+
     for (std::uint32_t y = 0; y < config.height; ++y) {
         for (std::uint32_t x = 0; x < config.width; ++x) {
             const double point_real = min_real + (max_real - min_real) * x / config.width;
@@ -31,18 +39,25 @@ const double min_real, const double max_real, const double min_imaginary, const 
                 const double z = real * real - imaginary * imaginary + point_real;
                 imaginary = 2 * real * imaginary + point_imaginary;
                 real = z;
-                }
+            }
 
             if (i == config.max_iterations) {
                 // black color
+                pixels.push_back(black.r);
+                pixels.push_back(black.g);
+                pixels.push_back(black.b);
             }
             else {
                 // pallete color
+                pixels.push_back(white.r);
+                pixels.push_back(white.g);
+                pixels.push_back(white.b);
+
             }
         }
     }
 
-    return MandelbrotSet {config.width, config.height, std::vector<std::uint8_t>(3 * config.width * config.height)};
+    return MandelbrotSet {config.width, config.height, pixels};
 }
 
 }
