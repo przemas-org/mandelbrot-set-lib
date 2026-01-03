@@ -4,6 +4,8 @@
 #include <iostream>
 #include <ostream>
 
+#include "color_palette.h"
+
 #ifdef WITH_TRACY
 #include <tracy/Tracy.hpp>
 #else
@@ -19,8 +21,22 @@ MandelbrotSet MandelbrotRenderer::render(
 const double min_real, const double max_real, const double min_imaginary, const double max_imaginary) {
     ZoneScopedN("MandelbrotRenderer::render");
 
-    RGB black = {0, 0, 0};
-    RGB white = {255, 255, 255};
+    constexpr RGB black {0, 0, 0};
+    const static ColorPalette colorPalette {
+            {
+                {247, 37, 133},
+                {181, 23, 158},
+                {114, 9, 183},
+                {86, 11, 173},
+                {72, 12, 168},
+                {58, 12, 163},
+                {63, 55, 201},
+                {67, 97, 238},
+                {72, 149, 239},
+                {76, 201, 240}
+            },
+            config.max_iterations
+        };
 
     std::vector<std::uint8_t> pixels;
     pixels.reserve(3 * config.width * config.height);
@@ -49,9 +65,10 @@ const double min_real, const double max_real, const double min_imaginary, const 
             }
             else {
                 // pallete color
-                pixels.push_back(white.r);
-                pixels.push_back(white.g);
-                pixels.push_back(white.b);
+                const auto color = colorPalette.getColor(i);
+                pixels.push_back(color.r);
+                pixels.push_back(color.g);
+                pixels.push_back(color.b);
 
             }
         }

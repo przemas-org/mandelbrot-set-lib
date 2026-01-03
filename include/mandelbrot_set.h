@@ -1,7 +1,6 @@
 #ifndef MANDELBROT_SET_H
 #define MANDELBROT_SET_H
 
-#include "rgb.h"
 #include "thread_pool.h"
 #include <vector>
 

@@ -1,20 +1,26 @@
 #ifndef MANDELBROT_COLOR_PALETTE_H
 #define MANDELBROT_COLOR_PALETTE_H
 
-#include "../include/rgb.h"
+#include "rgb.h"
 #include <vector>
 
 namespace mandelbrot {
 
 class ColorPalette {
 public:
-    ColorPalette(const std::initializer_list<RGB>& colors, std::uint32_t max_range_value = 100);
+    ColorPalette(
+        const std::vector<RGB>& colors,
+        std::uint32_t max_range_value = 100,
+        const std::vector<double>& range_points = {});
 
     [[nodiscard]] RGB getColor(const std::uint32_t value) const;
 
 private:
+    bool validateRangePoints(const std::vector<double>& range_points) const;
+
+private:
     const std::vector<RGB> colors_;
-    const std::uint32_t colors_range_step_;
+    std::vector<double> normalized_range_points_;
     const std::uint32_t max_range_value_;
 };
 
