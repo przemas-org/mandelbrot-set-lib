@@ -23,20 +23,16 @@ const double min_real, const double max_real, const double min_imaginary, const 
 
     constexpr RGB black {0, 0, 0};
     const static ColorPalette colorPalette {
-            {
-                {247, 37, 133},
-                {181, 23, 158},
-                {114, 9, 183},
-                {86, 11, 173},
-                {72, 12, 168},
-                {58, 12, 163},
-                {63, 55, 201},
-                {67, 97, 238},
-                {72, 149, 239},
-                {76, 201, 240}
-            },
-            config.max_iterations
-        };
+        {
+            {  0,   0,  64},   // deep blue
+            {  0, 128, 255},   // blue-cyan
+            {255, 255, 255},   // white highlight
+            {255, 128,   0},   // orange
+            {128,   0,   0},   // dark red
+            {  0,   0,   0},   // black
+        },
+        config.max_iterations
+    };
 
     std::vector<std::uint8_t> pixels;
     pixels.reserve(3 * config.width * config.height);
@@ -50,7 +46,7 @@ const double min_real, const double max_real, const double min_imaginary, const 
             double imaginary = 0.0;
             std::uint32_t i;
             for (i = 0;
-                i < config.max_iterations && std::sqrt(real * real + imaginary * imaginary) < 2.0;
+                i < config.max_iterations && (real * real + imaginary * imaginary) < 4.0;
                 ++i) {
                 const double z = real * real - imaginary * imaginary + point_real;
                 imaginary = 2 * real * imaginary + point_imaginary;
@@ -76,5 +72,4 @@ const double min_real, const double max_real, const double min_imaginary, const 
 
     return MandelbrotSet {config.width, config.height, pixels};
 }
-
 }
