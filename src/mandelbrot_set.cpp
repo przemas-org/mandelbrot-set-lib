@@ -34,41 +34,65 @@ const double min_real, const double max_real, const double min_imaginary, const 
         config.max_iterations
     };
 
+    std::condition_variable cv;
+    std::atomic<std::uint32_t> done_count {0};
+
+    const std::size_t num_of_threads = std::thread::hardware_concurrency();
+    // const std::size_t num_of_threads = 16;
+
+    const std::size_t size = 3 * config.width * config.height;
+    const std::size_t step = num_of_threads;
     std::vector<std::uint8_t> pixels;
-    pixels.reserve(3 * config.width * config.height);
+    pixels.resize(size);
+    std::function callback = [&, this](const std::uint32_t start_index) {
+        for (std::uint32_t y = start_index; y < config.height; y += step) {
+            for (std::uint32_t x = 0; x < config.width; ++x) {
+                const double point_real = min_real + (max_real - min_real) * x / config.width;
+                const double point_imaginary = min_imaginary + (max_imaginary - min_imaginary) * y / config.height;
 
-    for (std::uint32_t y = 0; y < config.height; ++y) {
-        for (std::uint32_t x = 0; x < config.width; ++x) {
-            const double point_real = min_real + (max_real - min_real) * x / config.width;
-            const double point_imaginary = min_imaginary + (max_imaginary - min_imaginary) * y / config.height;
+                double real = 0.0;
+                double imaginary = 0.0;
+                std::uint32_t i;
+                for (i = 0;
+                    i < config.max_iterations && (real * real + imaginary * imaginary) < 4.0;
+                    ++i) {
+                    const double z = real * real - imaginary * imaginary + point_real;
+                    imaginary = 2 * real * imaginary + point_imaginary;
+                    real = z;
+                    }
 
-            double real = 0.0;
-            double imaginary = 0.0;
-            std::uint32_t i;
-            for (i = 0;
-                i < config.max_iterations && (real * real + imaginary * imaginary) < 4.0;
-                ++i) {
-                const double z = real * real - imaginary * imaginary + point_real;
-                imaginary = 2 * real * imaginary + point_imaginary;
-                real = z;
-            }
-
-            if (i == config.max_iterations) {
-                // black color
-                pixels.push_back(black.r);
-                pixels.push_back(black.g);
-                pixels.push_back(black.b);
-            }
-            else {
-                // pallete color
-                const auto color = colorPalette.getColor(i);
-                pixels.push_back(color.r);
-                pixels.push_back(color.g);
-                pixels.push_back(color.b);
-
+                const std::uint32_t pixel_index = y * config.width * 3 + x * 3;
+                if (i == config.max_iterations) {
+                    // black color
+                    pixels[pixel_index] = black.r;
+                    pixels[pixel_index + 1] = black.g;
+                    pixels[pixel_index + 2] = black.b;
+                }
+                else {
+                    // pallete color
+                    const auto color = colorPalette.getColor(i);
+                    pixels[pixel_index] = color.r;
+                    pixels[pixel_index + 1] = color.g;
+                    pixels[pixel_index + 2] = color.b;
+                }
             }
         }
+        if (++done_count == num_of_threads) {
+            cv.notify_one();
+        }
+    };
+
+    multithreading::ThreadRunner runner { num_of_threads};
+    std::vector<std::shared_ptr<multithreading::TaskInterface>> tasks;
+    for (std::uint32_t i = 0; i < num_of_threads; ++i) {
+        tasks.push_back(multithreading::make_task(callback, i));
     }
+    runner.run(tasks);
+
+    std::mutex mutex_;
+    std::unique_lock lock {mutex_};
+
+    cv.wait(lock);
 
     return MandelbrotSet {config.width, config.height, pixels};
 }
