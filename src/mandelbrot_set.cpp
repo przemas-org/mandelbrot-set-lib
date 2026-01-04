@@ -24,14 +24,21 @@ const double min_real, const double max_real, const double min_imaginary, const 
     constexpr RGB black {0, 0, 0};
     const static ColorPalette colorPalette {
         {
+            {255, 255, 255},   // white highlight
+            {255, 128,   0},   // orange
+            {128,   0,   0},   // dark red
+            {  0,   0,   0},   // black
             {  0,   0,  64},   // deep blue
             {  0, 128, 255},   // blue-cyan
             {255, 255, 255},   // white highlight
             {255, 128,   0},   // orange
             {128,   0,   0},   // dark red
             {  0,   0,   0},   // black
+            {  0,   0,  64},   // deep blue
+            {  0, 128, 255},   // blue-cyan
         },
-        config.max_iterations
+        config.max_iterations,
+        {1.0, 3.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0, 1024.0, 2048.0, 4096.0}
     };
 
     std::condition_variable cv;
