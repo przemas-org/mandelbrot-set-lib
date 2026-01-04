@@ -18,7 +18,7 @@ MandelbrotRenderer::MandelbrotRenderer(const MandelbrotConfig& mandelbrotConfig)
     : config(mandelbrotConfig), threadRunner(mandelbrotConfig.threads) {}
 
 MandelbrotSet MandelbrotRenderer::render(
-const double min_real, const double max_real, const double min_imaginary, const double max_imaginary) {
+const long double min_real, const long double max_real, const long double min_imaginary, const long double max_imaginary) {
     ZoneScopedN("MandelbrotRenderer::render");
 
     constexpr RGB black {0, 0, 0};
@@ -54,16 +54,16 @@ const double min_real, const double max_real, const double min_imaginary, const 
     std::function callback = [&, this](const std::uint32_t start_index) {
         for (std::uint32_t y = start_index; y < config.height; y += step) {
             for (std::uint32_t x = 0; x < config.width; ++x) {
-                const double point_real = min_real + (max_real - min_real) * x / config.width;
-                const double point_imaginary = min_imaginary + (max_imaginary - min_imaginary) * y / config.height;
+                const long double point_real = min_real + (max_real - min_real) * x / config.width;
+                const long double point_imaginary = min_imaginary + (max_imaginary - min_imaginary) * y / config.height;
 
-                double real = 0.0;
-                double imaginary = 0.0;
+                long double real = 0.0;
+                long double imaginary = 0.0;
                 std::uint32_t i;
                 for (i = 0;
                     i < config.max_iterations && (real * real + imaginary * imaginary) < 4.0;
                     ++i) {
-                    const double z = real * real - imaginary * imaginary + point_real;
+                    const long double z = real * real - imaginary * imaginary + point_real;
                     imaginary = 2 * real * imaginary + point_imaginary;
                     real = z;
                     }

@@ -24,10 +24,10 @@ int main() {
 
     MandelbrotRenderer mandelbrotRenderer {config};
 
-    const double min_real = -2.0;
-    const double max_real = 1.0;
-    const double min_imaginary = -1.5;
-    const double max_imaginary = 1.5;
+    const long double min_real = -2.0;
+    const long double max_real = 1.0;
+    const long double min_imaginary = -1.5;
+    const long double max_imaginary = 1.5;
 
     const MandelbrotSet mandelbrotSet = mandelbrotRenderer.render(min_real, max_real, min_imaginary, max_imaginary);
 

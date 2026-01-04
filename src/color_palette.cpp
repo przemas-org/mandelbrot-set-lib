@@ -6,7 +6,7 @@ namespace mandelbrot {
 ColorPalette::ColorPalette(
     const std::vector<RGB>& colors,
     const std::uint32_t max_range_value,
-    const std::vector<double>& range_points)
+    const std::vector<long double>& range_points)
         : colors_(colors), max_range_value_(max_range_value) {
 
     if (colors.size() < 2) {
@@ -21,7 +21,7 @@ ColorPalette::ColorPalette(
 
     if (range_points.empty()) {
         for (int i = 0; i < colors.size(); ++i) {
-            normalized_range_points_.push_back(i / static_cast<double>(colors.size() - 1));
+            normalized_range_points_.push_back(i / static_cast<long double>(colors.size() - 1));
         }
     }
     else {
@@ -32,7 +32,7 @@ ColorPalette::ColorPalette(
     }
 }
 
-bool ColorPalette::validateRangePoints(const std::vector<double>& range_points) const {
+bool ColorPalette::validateRangePoints(const std::vector<long double>& range_points) const {
     if (range_points.empty()) {
         return true;
     }
@@ -54,8 +54,8 @@ bool ColorPalette::validateRangePoints(const std::vector<double>& range_points) 
         return colors_.back();
     }
 
-    const auto normalized_value = static_cast<double>(value) / max_range_value_;
-    double ratio = 0.0;
+    const auto normalized_value = static_cast<long double>(value) / max_range_value_;
+    long double ratio = 0.0;
     int index = 0;
     for (; index < normalized_range_points_.size() - 1; ++index) {
         if (normalized_value >= normalized_range_points_[index] && normalized_value <= normalized_range_points_[index + 1]) {

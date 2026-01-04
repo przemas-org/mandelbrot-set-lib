@@ -22,7 +22,7 @@ struct MandelbrotSet {
 class MandelbrotRenderer {
 public:
     explicit MandelbrotRenderer(const MandelbrotConfig& mandelbrotConfig);
-    MandelbrotSet render(double min_real, double max_real, double min_imaginary, double max_imaginary);
+    MandelbrotSet render(long double min_real, long double max_real, long double min_imaginary, long double max_imaginary);
 
 private:
     const MandelbrotConfig config;
