@@ -21,6 +21,7 @@ MandelbrotSet MandelbrotRenderer::render(
 const long double min_real, const long double max_real, const long double min_imaginary, const long double max_imaginary) {
     ZoneScopedN("MandelbrotRenderer::render");
 
+    constexpr RGB white {255, 255, 255};
     constexpr RGB black {0, 0, 0};
     const static ColorPalette colorPalette {
         {
@@ -44,8 +45,7 @@ const long double min_real, const long double max_real, const long double min_im
     std::condition_variable cv;
     std::atomic<std::uint32_t> done_count {0};
 
-    const std::size_t num_of_threads = std::thread::hardware_concurrency();
-    // const std::size_t num_of_threads = 16;
+    const std::size_t num_of_threads = config.threads;
 
     const std::size_t size = 3 * config.width * config.height;
     const std::size_t step = num_of_threads;
@@ -89,12 +89,11 @@ const long double min_real, const long double max_real, const long double min_im
         }
     };
 
-    multithreading::ThreadRunner runner { num_of_threads};
     std::vector<std::shared_ptr<multithreading::TaskInterface>> tasks;
     for (std::uint32_t i = 0; i < num_of_threads; ++i) {
         tasks.push_back(multithreading::make_task(callback, i));
     }
-    runner.run(tasks);
+    threadRunner.run(tasks);
 
     std::mutex mutex_;
     std::unique_lock lock {mutex_};
