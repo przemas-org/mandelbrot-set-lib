@@ -10,12 +10,13 @@
 #include <tracy/Tracy.hpp>
 #else
 #define ZoneScopedN(x)
+#define ZoneText(x, y)
 #endif
 
 namespace mandelbrot {
 
 MandelbrotRenderer::MandelbrotRenderer(const MandelbrotConfig& mandelbrotConfig)
-    : config(mandelbrotConfig), threadRunner(mandelbrotConfig.threads) {}
+    : config(mandelbrotConfig), threadPool(mandelbrotConfig.threads) {}
 
 MandelbrotSet MandelbrotRenderer::render(
 const long double min_real, const long double max_real, const long double min_imaginary, const long double max_imaginary) {
@@ -53,6 +54,9 @@ const long double min_real, const long double max_real, const long double min_im
     pixels.resize(size);
     std::function callback = [&, this](const std::uint32_t start_index) {
         for (std::uint32_t y = start_index; y < config.height; y += step) {
+            // ZoneScopedN("render");
+            // std::string msg { "y: " +  std::to_string(y) };
+            // ZoneText(msg.c_str(), msg.size());
             for (std::uint32_t x = 0; x < config.width; ++x) {
                 const long double point_real = min_real + (max_real - min_real) * x / config.width;
                 const long double point_imaginary = min_imaginary + (max_imaginary - min_imaginary) * y / config.height;
@@ -93,7 +97,7 @@ const long double min_real, const long double max_real, const long double min_im
     for (std::uint32_t i = 0; i < num_of_threads; ++i) {
         tasks.push_back(multithreading::make_task(callback, i));
     }
-    threadRunner.run(tasks);
+    threadPool.run(tasks);
 
     std::mutex mutex_;
     std::unique_lock lock {mutex_};

@@ -26,7 +26,7 @@ public:
 
 private:
     const MandelbrotConfig config;
-    multithreading::ThreadRunner threadRunner;
+    multithreading::ThreadPool threadPool;
 };
 
 }
